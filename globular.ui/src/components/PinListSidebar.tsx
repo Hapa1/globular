@@ -135,13 +135,26 @@ export default function PinListSidebar({
   }, [pins, filter]);
 
   return (
-    <div className="fixed right-0 top-0 h-full z-10 flex flex-row-reverse">
+    <div className={`fixed z-10
+      inset-x-0 bottom-0 sm:inset-auto sm:right-0 sm:top-0 sm:h-full sm:flex sm:flex-row-reverse
+      ${open ? '' : 'pointer-events-none sm:pointer-events-auto'}`}>
+      {/* Mobile overlay backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/40 sm:hidden -z-10"
+          onClick={() => setOpen(false)}
+        />
+      )}
       <div
-        className={`h-full w-80 bg-bg-sidebar/80 backdrop-blur-md border-l border-text-muted/10 overflow-y-auto transition-transform ${
-          open ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`relative bg-bg-sidebar/95 sm:bg-bg-sidebar/80 backdrop-blur-md border-t sm:border-t-0 sm:border-l border-text-muted/10 overflow-y-auto transition-transform duration-300 pointer-events-auto
+          max-h-[70vh] sm:max-h-none sm:h-full w-full sm:w-80 rounded-t-2xl sm:rounded-none
+          ${open ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:translate-x-full'}`}
       >
-        <div className="p-5">
+        {/* Mobile drag handle */}
+        <div className="flex justify-center py-2 sm:hidden">
+          <div className="w-10 h-1 rounded-full bg-text-muted/30" />
+        </div>
+        <div className="p-4 sm:p-5 pb-6">
           <h2 className="font-display text-lg mb-4 text-text-primary">Our Pins</h2>
 
           <div className="flex gap-2 mb-4 flex-wrap">
@@ -244,15 +257,25 @@ export default function PinListSidebar({
         </div>
       </div>
 
-      {/* Vertical tab - edge-attached */}
+      {/* Desktop vertical tab */}
       <button
         onClick={() => setOpen(!open)}
-        className={`h-full w-8 bg-bg-sidebar/80 backdrop-blur-md border-l border-text-muted/10 text-text-muted hover:text-text-primary hover:bg-bg-sidebar transition-colors flex items-center justify-center ${open ? 'hidden' : ''}`}
+        className={`hidden sm:flex h-full w-8 bg-bg-sidebar/80 backdrop-blur-md border-l border-text-muted/10 text-text-muted hover:text-text-primary hover:bg-bg-sidebar transition-colors items-center justify-center ${open ? 'sm:hidden' : ''}`}
       >
         <span className="text-sm font-medium tracking-wider" style={{ writingMode: 'vertical-rl' }}>
           Our Pins
         </span>
       </button>
+
+      {/* Mobile floating button */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className="sm:hidden fixed bottom-20 right-4 z-10 w-12 h-12 rounded-full bg-bg-card/80 backdrop-blur-md border border-text-muted/10 text-text-primary shadow-lg flex items-center justify-center pointer-events-auto"
+        >
+          📋
+        </button>
+      )}
     </div>
   );
 }

@@ -173,22 +173,22 @@ export default function App() {
       />
 
       {/* Header */}
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
-        <div className="bg-bg-card/60 backdrop-blur-xl border border-text-muted/10 rounded-2xl px-6 py-3 shadow-lg shadow-black/20">
-          <h1 className="font-display text-xl text-text-primary text-center">
-            Kailyn and Ryan's Passport ✈️
+      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 w-[calc(100%-2rem)] sm:w-auto max-w-lg">
+        <div className="bg-bg-card/60 backdrop-blur-xl border border-text-muted/10 rounded-2xl px-4 py-2 sm:px-6 sm:py-3 shadow-lg shadow-black/20 w-full">
+          <h1 className="font-display text-base sm:text-xl text-text-primary text-center">
+            The Passport ✈️
           </h1>
-          <div className="flex items-center justify-center gap-4 mt-2 text-xs text-text-muted">
-            <span>🌍 {stats.citiesVisited} {stats.citiesVisited === 1 ? 'City' : 'Cities'} Visited</span>
+          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-1 sm:mt-2 text-[10px] sm:text-xs text-text-muted">
+            <span>🌍 {stats.citiesVisited} Visited</span>
             <span className="text-text-muted/30">•</span>
-            <span>✈️ {stats.upcomingTrips} Upcoming {stats.upcomingTrips === 1 ? 'Trip' : 'Trips'}</span>
+            <span>✈️ {stats.upcomingTrips} Upcoming</span>
             <span className="text-text-muted/30">•</span>
-            <span>📍 {stats.milesTraveled.toLocaleString()} Miles</span>
+            <span>📍 {stats.milesTraveled.toLocaleString()} mi</span>
           </div>
         </div>
         <button
           onClick={logout}
-          className="text-text-muted/60 text-xs hover:text-text-primary transition-colors"
+          className="text-text-muted/60 text-[10px] sm:text-xs hover:text-text-primary transition-colors"
         >
           {user.name} · Sign out
         </button>

@@ -213,11 +213,22 @@ export default function PinDetailSidebar({ pin, onClose, onDelete, onUpdate, can
 
   return (
     <div
-      className={`fixed left-0 top-0 h-full z-30 transition-transform duration-300 ${
-        pin ? 'translate-x-0' : '-translate-x-full pointer-events-none'
-      }`}
+      className={`fixed z-30 transition-transform duration-300
+        inset-x-0 bottom-0 sm:inset-auto sm:left-0 sm:top-0 sm:h-full
+        ${pin ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:-translate-x-full pointer-events-none'}`}
     >
-      <div className="h-full w-96 max-w-[90vw] bg-bg-sidebar/95 backdrop-blur-md border-r border-text-muted/10 overflow-y-auto shadow-2xl shadow-black/50 pointer-events-auto">
+      {/* Mobile overlay backdrop */}
+      {pin && (
+        <div
+          className="fixed inset-0 bg-black/40 sm:hidden -z-10"
+          onClick={onClose}
+        />
+      )}
+      <div className="max-h-[85vh] sm:max-h-none sm:h-full w-full sm:w-96 sm:max-w-[90vw] bg-bg-sidebar/95 backdrop-blur-md sm:border-r border-t sm:border-t-0 border-text-muted/10 overflow-y-auto shadow-2xl shadow-black/50 pointer-events-auto rounded-t-2xl sm:rounded-none">
+        {/* Mobile drag handle */}
+        <div className="flex justify-center py-2 sm:hidden">
+          <div className="w-10 h-1 rounded-full bg-text-muted/30" />
+        </div>
         {pin && (
           <>
             {/* Header image */}

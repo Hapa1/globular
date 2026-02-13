@@ -37,6 +37,12 @@ export function createPinElement(pin: Pin, onClick: (pin: Pin) => void): HTMLEle
     e.stopPropagation();
     onClick(pin);
   };
+  // Touch support for mobile
+  el.ontouchend = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onClick(pin);
+  };
   el.onmouseenter = () => { el.style.transform = 'scale(1.3)'; };
   el.onmouseleave = () => { el.style.transform = 'scale(1)'; };
   return el;

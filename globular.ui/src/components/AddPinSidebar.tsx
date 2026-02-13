@@ -187,13 +187,25 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
     'w-full bg-bg-dark border border-text-muted/20 rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-rose-glow/50';
 
   return (
-    <div className={`fixed left-0 top-0 h-full z-20 flex ${open ? '' : 'pointer-events-none'}`}>
+    <div className={`fixed z-20 ${open ? '' : 'pointer-events-none'}
+      inset-x-0 bottom-0 sm:inset-auto sm:left-0 sm:top-0 sm:h-full sm:flex`}>
+      {/* Mobile overlay backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/40 sm:hidden"
+          onClick={() => handleClose()}
+        />
+      )}
       <div
-        className={`h-full w-80 bg-bg-sidebar/80 backdrop-blur-md border-r border-text-muted/10 overflow-y-auto transition-transform pointer-events-auto ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`relative bg-bg-sidebar/95 backdrop-blur-md border-t sm:border-t-0 sm:border-r border-text-muted/10 overflow-y-auto transition-transform duration-300 pointer-events-auto
+          max-h-[75vh] sm:max-h-none sm:h-full w-full sm:w-80 rounded-t-2xl sm:rounded-none
+          ${open ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:-translate-x-full'}`}
       >
-        <div className="p-5 pb-36">
+        {/* Mobile drag handle */}
+        <div className="flex justify-center py-2 sm:hidden">
+          <div className="w-10 h-1 rounded-full bg-text-muted/30" />
+        </div>
+        <div className="p-4 sm:p-5 pb-8 sm:pb-36">
           <h2 className="font-display text-lg mb-4 text-text-primary">Add a Pin</h2>
 
           {!hasCoords && (
@@ -416,7 +428,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
 
       <button
         onClick={() => open ? handleClose() : onOpenChange(true)}
-        className={`self-start mt-4 bg-bg-card/80 backdrop-blur-md border border-text-muted/10 rounded-r-lg px-2 py-3 text-text-muted hover:text-text-primary transition-all ${!open ? 'opacity-0 pointer-events-none' : ''}`}
+        className={`hidden sm:block self-start mt-4 bg-bg-card/80 backdrop-blur-md border border-text-muted/10 rounded-r-lg px-2 py-3 text-text-muted hover:text-text-primary transition-all ${!open ? 'opacity-0 pointer-events-none' : ''}`}
       >
         {open ? '\u2190' : '\u2192'}
       </button>

@@ -81,6 +81,12 @@ export default function Globe({ pins, placeholderCoords, onPinClick, onGlobeClic
     const controls = globeRef.current.controls();
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.3;
+    
+    // Enable touch controls
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.1;
+    controls.rotateSpeed = 0.5;
+    controls.enablePan = false;
 
     // Listen to OrbitControls events to detect user interaction
     controls.addEventListener('start', resetIdleTimer);
