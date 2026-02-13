@@ -1,28 +1,85 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { useAuth } from './context/AuthContext';
 import { usePins } from './hooks/usePins';
 import Globe from './components/Globe';
 import LoginScreen from './components/LoginScreen';
 import AddPinSidebar from './components/AddPinSidebar';
 import PinListSidebar from './components/PinListSidebar';
+import PinCarousel from './components/PinCarousel';
+import PinDetailSidebar from './components/PinDetailSidebar';
 import type { Pin } from './types';
+
+// Seattle coordinates (home base)
+const SEATTLE_LAT = 47.6062;
+const SEATTLE_LNG = -122.3321;
+
+// Calculate distance in miles between two coordinates using Haversine formula
+function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 3959; // Earth's radius in miles
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 export default function App() {
   const { user, isLoading, logout } = useAuth();
-  const { pins, addPin, deletePin } = usePins(user?.id);
+  const { pins, addPin, deletePin, updatePin, upvotePin } = usePins(user?.id);
   const [selectedPin, setSelectedPin] = useState<Pin | null>(null);
   const [addSidebarOpen, setAddSidebarOpen] = useState(false);
   const [placeholderCoords, setPlaceholderCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [globeReady, setGlobeReady] = useState(false);
+  const navigateToRef = useRef<((lat: number, lng: number) => void) | null>(null);
+
+  // Add extra delay for globe to render after auth loads
+  useEffect(() => {
+    if (!isLoading && user) {
+      const timer = setTimeout(() => setGlobeReady(true), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, user]);
+
+  // Calculate stats - distance from Seattle to each visited location
+  const stats = useMemo(() => {
+    const pastPins = pins.filter(p => p.type === 'past');
+    const upcomingPins = pins.filter(p => p.type === 'upcoming');
+    
+    // Sum distance from Seattle to each visited location
+    let totalMiles = 0;
+    for (const pin of pastPins) {
+      totalMiles += haversineDistance(SEATTLE_LAT, SEATTLE_LNG, pin.lat, pin.lng);
+    }
+
+    return {
+      citiesVisited: pastPins.length,
+      upcomingTrips: upcomingPins.length,
+      milesTraveled: Math.round(totalMiles),
+    };
+  }, [pins]);
 
   const handleGlobeClick = useCallback(
     (coords: { lat: number; lng: number }) => {
+      // Don't allow adding pins while viewing a pin
+      if (selectedPin) return;
+      
       setPlaceholderCoords(coords);
       if (!addSidebarOpen) {
         setAddSidebarOpen(true);
       }
     },
-    [addSidebarOpen],
+    [addSidebarOpen, selectedPin],
   );
+
+  const handlePinSelect = useCallback((pin: Pin | null) => {
+    setSelectedPin(pin);
+    if (pin) {
+      // Close add sidebar and clear placeholder when viewing a pin
+      setAddSidebarOpen(false);
+      setPlaceholderCoords(null);
+    }
+  }, []);
 
   const handleAddSidebarOpenChange = useCallback((open: boolean) => {
     setAddSidebarOpen(open);
@@ -44,23 +101,60 @@ export default function App() {
     [addPin],
   );
 
+  const handleNavigateToPin = useCallback((pin: Pin) => {
+    if (navigateToRef.current) {
+      navigateToRef.current(pin.lat, pin.lng);
+    }
+  }, []);
+
   if (isLoading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-bg-dark">
-        <p className="text-text-muted animate-pulse">Loading...</p>
+      <div className="h-screen flex flex-col items-center justify-center bg-bg-dark">
+        {/* Subtle glow background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#1f6feb]/10 rounded-full blur-[100px]" />
+        </div>
+        <div className="relative">
+          <span className="text-6xl animate-pulse">🌍</span>
+          <div className="absolute inset-0 animate-spin" style={{ animationDuration: '3s' }}>
+            <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1f6feb] rounded-full opacity-60" />
+          </div>
+        </div>
+        <p className="text-text-muted text-sm mt-4 animate-pulse">Loading your adventures...</p>
       </div>
     );
   }
 
   if (!user) return <LoginScreen />;
 
+  // Show loading while globe renders
+  if (!globeReady) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center bg-bg-dark">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#1f6feb]/10 rounded-full blur-[100px]" />
+        </div>
+        <div className="relative">
+          <span className="text-6xl animate-pulse">🌍</span>
+          <div className="absolute inset-0 animate-spin" style={{ animationDuration: '3s' }}>
+            <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1f6feb] rounded-full opacity-60" />
+          </div>
+        </div>
+        <p className="text-text-muted text-sm mt-4 animate-pulse">Preparing your passport...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-bg-dark">
       <Globe
         pins={pins}
-        placeholderCoords={placeholderCoords}
-        onPinClick={setSelectedPin}
+        placeholderCoords={selectedPin ? null : placeholderCoords}
+        onPinClick={handlePinSelect}
         onGlobeClick={handleGlobeClick}
+        navigateToRef={navigateToRef}
+        selectedPin={selectedPin}
+        onCloseSelectedPin={() => setSelectedPin(null)}
       />
 
       <AddPinSidebar
@@ -72,47 +166,50 @@ export default function App() {
       />
       <PinListSidebar
         pins={pins}
-        onPinClick={setSelectedPin}
+        onPinClick={handlePinSelect}
         onDeletePin={deletePin}
+        onUpvotePin={upvotePin}
         currentUserId={user.id}
       />
 
-      {/* Logout button */}
-      <button
-        onClick={logout}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-20 bg-bg-card/70 backdrop-blur-md border border-text-muted/10 rounded-full px-4 py-1.5 text-text-muted text-xs hover:text-text-primary transition-colors"
-      >
-        {user.name} &middot; Sign out
-      </button>
-
-      {/* Selected pin detail */}
-      {selectedPin && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-20 bg-bg-card/90 backdrop-blur-md rounded-xl p-4 border border-rose-glow/20 max-w-md w-[90vw]">
-          <button
-            onClick={() => setSelectedPin(null)}
-            className="absolute top-2 right-3 text-text-muted hover:text-text-primary"
-          >
-            &times;
-          </button>
-          <h3 className="font-display text-lg">{selectedPin.name}</h3>
-          <p className="text-text-muted text-sm mt-1">{selectedPin.description}</p>
-          <p className="text-xs text-text-muted mt-2">
-            {selectedPin.lat.toFixed(4)}, {selectedPin.lng.toFixed(4)}
-          </p>
-          {selectedPin.tags.length > 0 && (
-            <div className="flex gap-1 mt-2 flex-wrap">
-              {selectedPin.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-bg-dark text-text-muted"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+      {/* Header */}
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+        <div className="bg-bg-card/60 backdrop-blur-xl border border-text-muted/10 rounded-2xl px-6 py-3 shadow-lg shadow-black/20">
+          <h1 className="font-display text-xl text-text-primary text-center">
+            Kailyn and Ryan's Passport ✈️
+          </h1>
+          <div className="flex items-center justify-center gap-4 mt-2 text-xs text-text-muted">
+            <span>🌍 {stats.citiesVisited} {stats.citiesVisited === 1 ? 'City' : 'Cities'} Visited</span>
+            <span className="text-text-muted/30">•</span>
+            <span>✈️ {stats.upcomingTrips} Upcoming {stats.upcomingTrips === 1 ? 'Trip' : 'Trips'}</span>
+            <span className="text-text-muted/30">•</span>
+            <span>📍 {stats.milesTraveled.toLocaleString()} Miles</span>
+          </div>
         </div>
-      )}
+        <button
+          onClick={logout}
+          className="text-text-muted/60 text-xs hover:text-text-primary transition-colors"
+        >
+          {user.name} · Sign out
+        </button>
+      </div>
+
+      {/* Pin detail sidebar */}
+      <PinDetailSidebar
+        pin={selectedPin}
+        onClose={() => setSelectedPin(null)}
+        onDelete={deletePin}
+        onUpdate={updatePin}
+        canEdit={selectedPin?.user_id === user.id}
+        userId={user.id}
+      />
+
+      {/* Pin image carousel */}
+      <PinCarousel
+        pins={pins}
+        onPinSelect={handlePinSelect}
+        onNavigateToPin={handleNavigateToPin}
+      />
     </div>
   );
 }

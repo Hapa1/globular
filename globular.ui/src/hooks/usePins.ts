@@ -43,5 +43,36 @@ export function usePins(userId: string | undefined) {
     }
   };
 
-  return { pins, isLoading, addPin, deletePin, refetch: fetchPins };
+  const updatePin = async (id: string, updates: Partial<Omit<Pin, 'id' | 'created_at' | 'user_id'>>) => {
+    const { data, error } = await supabase
+      .from('locations')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single();
+    if (!error && data) {
+      setPins((prev) => prev.map((p) => (p.id === id ? (data as Pin) : p)));
+    }
+    return { data, error };
+  };
+
+  const upvotePin = async (id: string) => {
+    // Get current pin to increment upvotes
+    const currentPin = pins.find(p => p.id === id);
+    const currentUpvotes = currentPin?.upvotes ?? 0;
+    
+    const { data, error } = await supabase
+      .from('locations')
+      .update({ upvotes: currentUpvotes + 1 })
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (!error && data) {
+      setPins((prev) => prev.map((p) => (p.id === id ? (data as Pin) : p)));
+    }
+    return { data, error };
+  };
+
+  return { pins, isLoading, addPin, deletePin, updatePin, upvotePin, refetch: fetchPins };
 }

@@ -18,10 +18,12 @@ create table public.locations (
   name text not null,
   lat float8 not null,
   lng float8 not null,
-  type text not null check (type in ('past', 'upcoming', 'dream')),
+  type text not null check (type in ('past', 'upcoming', 'dream', 'idea', 'custom')),
+  emoji text,
   description text default '',
   user_id uuid not null references public.users(id) on delete cascade,
   tags text[] default '{}',
+  image_url text,
   created_at timestamptz not null default now()
 );
 
@@ -43,6 +45,9 @@ create policy "anon_read_locations" on public.locations
 create policy "anon_insert_locations" on public.locations
   for insert with check (true);
 
+create policy "anon_update_locations" on public.locations
+  for update using (true);
+
 create policy "anon_delete_locations" on public.locations
   for delete using (true);
 
@@ -50,3 +55,29 @@ create policy "anon_delete_locations" on public.locations
 insert into public.users (name, secret_key) values
   ('Ryan', 'REPLACE_WITH_YOUR_SECRET_KEY'),
   ('Partner', 'REPLACE_WITH_PARTNER_SECRET_KEY');
+
+-- ============================================
+-- STORAGE SETUP (run in Supabase Dashboard)
+-- ============================================
+-- 1. Go to Storage > Create new bucket
+-- 2. Name: "pin-images", Public bucket: ON
+-- 3. Add these policies in Storage > Policies:
+
+-- Policy: Allow public read
+-- Target: SELECT
+-- Expression: true
+
+-- Policy: Allow authenticated upload
+-- Target: INSERT  
+-- Expression: true
+
+-- Policy: Allow owner delete
+-- Target: DELETE
+-- Expression: true
+
+-- Migration for existing database:
+-- ALTER TABLE public.locations ADD COLUMN image_url text;
+-- ALTER TABLE public.locations ADD COLUMN emoji text;
+-- ALTER TABLE public.locations DROP CONSTRAINT locations_type_check;
+-- ALTER TABLE public.locations ADD CONSTRAINT locations_type_check CHECK (type in ('past', 'upcoming', 'dream', 'idea', 'custom'));
+-- CREATE POLICY "anon_update_locations" ON public.locations FOR UPDATE USING (true);

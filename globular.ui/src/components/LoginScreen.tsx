@@ -23,32 +23,42 @@ export default function LoginScreen() {
 
   return (
     <div className="flex items-center justify-center h-screen bg-bg-dark">
+      {/* Subtle glow background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#1f6feb]/10 rounded-full blur-[100px]" />
+      </div>
+      
       <form
         onSubmit={handleSubmit}
-        className="bg-bg-card rounded-2xl p-8 shadow-xl border border-rose-glow/20 w-full max-w-sm"
+        className="relative bg-bg-sidebar/80 backdrop-blur-md rounded-2xl p-8 shadow-2xl shadow-black/50 border border-text-muted/10 w-full max-w-sm"
       >
-        <h1 className="text-3xl font-display text-center mb-6 bg-gradient-to-r from-rose-glow to-gold-accent bg-clip-text text-transparent">
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <span className="text-4xl">🌍</span>
+        </div>
+        <h1 className="text-3xl font-display text-center mb-2 text-text-primary">
           Globular
         </h1>
-        <p className="text-text-muted text-sm text-center mb-6">
+        <p className="text-text-muted text-sm text-center mb-8">
           Our little corner of the world
         </p>
 
-        <label className="block text-text-muted text-sm mb-1">Name</label>
+        <label className="block text-text-muted text-xs mb-1.5">Name</label>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full bg-bg-dark border border-text-muted/20 rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-rose-glow/50 mb-4"
+          className="w-full bg-bg-dark border border-text-muted/20 rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-[#1f6feb]/50 focus:border-[#1f6feb]/50 mb-4 transition-all"
+          placeholder="Enter your name"
           required
         />
 
-        <label className="block text-text-muted text-sm mb-1">Secret Key</label>
+        <label className="block text-text-muted text-xs mb-1.5">Secret Key</label>
         <input
           type="password"
           value={secretKey}
           onChange={(e) => setSecretKey(e.target.value)}
-          className="w-full bg-bg-dark border border-text-muted/20 rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-rose-glow/50 mb-6"
+          className="w-full bg-bg-dark border border-text-muted/20 rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-[#1f6feb]/50 focus:border-[#1f6feb]/50 mb-6 transition-all"
+          placeholder="Enter your secret key"
           required
         />
 
@@ -59,7 +69,7 @@ export default function LoginScreen() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-2 rounded-lg font-medium bg-gradient-to-r from-rose-glow to-gold-accent text-white hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="w-full py-2.5 rounded-lg font-medium text-sm bg-[#238636] hover:bg-[#2ea043] text-white transition-colors disabled:opacity-50"
         >
           {isSubmitting ? 'Entering...' : 'Enter'}
         </button>
