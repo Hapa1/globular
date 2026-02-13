@@ -281,7 +281,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
                 <label className="block text-text-muted text-xs mb-2">When are you going?</label>
                 <DatePicker
                   selected={upcomingDate}
-                  onChange={(date) => setUpcomingDate(date)}
+                  onChange={(date: Date | null) => setUpcomingDate(date)}
                   dateFormat="MMMM d, yyyy"
                   minDate={new Date()}
                   placeholderText="Select date"
@@ -301,7 +301,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
                   <label className="block text-text-muted text-xs mb-2">When did you visit?</label>
                   <DatePicker
                     selected={visitedStartDate}
-                    onChange={(date) => setVisitedStartDate(date)}
+                    onChange={(date: Date | null) => setVisitedStartDate(date)}
                     selectsStart
                     startDate={visitedStartDate}
                     endDate={visitedEndDate}
@@ -319,7 +319,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
                   <label className="block text-text-muted text-xs mb-2">End date (optional)</label>
                   <DatePicker
                     selected={visitedEndDate}
-                    onChange={(date) => setVisitedEndDate(date)}
+                    onChange={(date: Date | null) => setVisitedEndDate(date)}
                     selectsEnd
                     startDate={visitedStartDate}
                     endDate={visitedEndDate}
