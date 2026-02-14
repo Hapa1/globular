@@ -1,5 +1,13 @@
 import type { Pin } from '../types';
 
+export interface PinCluster {
+  __cluster: true;
+  lat: number;
+  lng: number;
+  pins: Pin[];
+  count: number;
+}
+
 const PIN_CONFIG = {
   past: { color: '#f43f5e', emoji: '\uD83D\uDCCD' },
   upcoming: { color: '#f59e0b', emoji: '\u2605' },
@@ -128,5 +136,84 @@ export function createPopupElement(pin: Pin, onClose?: () => void): HTMLElement 
     });
   }
   
+  return el;
+}
+
+const CLUSTER_TYPE_COLORS: Record<string, string> = {
+  past: '#f43f5e',
+  upcoming: '#f59e0b',
+  dream: '#a78bfa',
+  idea: '#22c55e',
+  custom: '#e6edf3',
+};
+
+export function createClusterElement(
+  cluster: PinCluster,
+  onClick: (cluster: PinCluster) => void,
+): HTMLElement {
+  const typeCounts: Record<string, number> = {};
+  cluster.pins.forEach((p) => {
+    typeCounts[p.type] = (typeCounts[p.type] || 0) + 1;
+  });
+
+  const gradientParts: string[] = [];
+  let cumPercent = 0;
+  for (const [type, count] of Object.entries(typeCounts)) {
+    const pct = (count / cluster.count) * 100;
+    const color = CLUSTER_TYPE_COLORS[type] || '#e6edf3';
+    gradientParts.push(`${color} ${cumPercent}% ${cumPercent + pct}%`);
+    cumPercent += pct;
+  }
+  const gradient =
+    gradientParts.length === 1
+      ? CLUSTER_TYPE_COLORS[Object.keys(typeCounts)[0]] || '#e6edf3'
+      : `conic-gradient(${gradientParts.join(', ')})`;
+
+  const previewEmojis = cluster.pins
+    .slice(0, 3)
+    .map((p) => p.emoji || PIN_CONFIG[p.type]?.emoji || '📍')
+    .join('');
+
+  const el = document.createElement('div');
+  el.innerHTML = `
+    <div style="
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; transition: transform 200ms;
+    ">
+      <div style="
+        width: 42px; height: 42px; border-radius: 50%;
+        background: ${gradient};
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 18px rgba(88, 166, 255, 0.35);
+        padding: 3px;
+      ">
+        <div style="
+          width: 100%; height: 100%; border-radius: 50%;
+          background: #0d1b2a;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 15px; font-weight: 700; color: #e6edf3;
+          font-family: 'Inter', system-ui, sans-serif;
+        ">${cluster.count}</div>
+      </div>
+      <div style="
+        margin-top: 3px; font-size: 10px;
+        white-space: nowrap; font-family: sans-serif;
+        letter-spacing: -1px;
+      ">${previewEmojis}</div>
+    </div>
+  `;
+  el.style.pointerEvents = 'auto';
+  el.style.cursor = 'pointer';
+  el.onclick = (e) => {
+    e.stopPropagation();
+    onClick(cluster);
+  };
+  el.ontouchend = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onClick(cluster);
+  };
+  el.onmouseenter = () => { el.style.transform = 'scale(1.15)'; };
+  el.onmouseleave = () => { el.style.transform = 'scale(1)'; };
   return el;
 }

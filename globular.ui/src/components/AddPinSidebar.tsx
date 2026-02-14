@@ -8,7 +8,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 const TYPE_OPTIONS: { value: PinType; emoji: string; label: string; color: string }[] = [
   { value: 'past', emoji: '\uD83D\uDCCD', label: 'Been there', color: 'border-rose-glow bg-rose-glow/10' },
-  { value: 'upcoming', emoji: '\u2708\uFE0F', label: 'Going soon', color: 'border-gold-accent bg-gold-accent/10' },
+  { value: 'upcoming', emoji: '\u2708\uFE0F', label: 'Upcoming', color: 'border-gold-accent bg-gold-accent/10' },
   { value: 'dream', emoji: '\u2728', label: 'Dream', color: 'border-dream-purple bg-dream-purple/10' },
   { value: 'idea', emoji: '\uD83D\uDCA1', label: 'Idea', color: 'border-green-500 bg-green-500/10' },
 ];
@@ -25,6 +25,8 @@ const PRESET_TAGS = [
   '🏙️ City', '🏔️ Mountains', '🧗 Adventure', '🍜 Food', '🏛️ Culture', '🌿 Nature',
   '💑 Romantic', '👨‍👩‍👧‍👦 Family', '🎒 Solo', '📸 Photography', '🏰 History', '🎨 Art',
   '🌃 Nightlife', '🛍️ Shopping', '📍 Local', '💎 Hidden Gem', '✨ Bucket List', '🚗 Road Trip',
+  '🎵 Music', '⛷️ Ski', '🏄 Surfing', '🍷 Wine', '☕ Coffee', '🎾 Sports',
+  '🧘 Wellness', '🐾 Wildlife', '🌅 Sunset', '🎄 Holiday', '🏡 Airbnb', '🚢 Cruise',
 ];
 
 interface AddPinSidebarProps {
@@ -39,7 +41,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
   const [name, setName] = useState('');
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
-  const [type, setType] = useState<PinType>('past');
+  const [type, setType] = useState<PinType>('upcoming');
   const [emoji, setEmoji] = useState<string>('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [description, setDescription] = useState('');
@@ -68,7 +70,7 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
     setName('');
     setLat('');
     setLng('');
-    setType('past');
+    setType('upcoming');
     setEmoji('');
     setShowEmojiPicker(false);
     setDescription('');
@@ -206,7 +208,17 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
           <div className="w-10 h-1 rounded-full bg-text-muted/30" />
         </div>
         <div className="p-4 sm:p-5 pb-8 sm:pb-36">
-          <h2 className="font-display text-lg mb-4 text-text-primary">Add a Pin</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-lg text-text-primary">Add a Pin</h2>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="sm:hidden w-8 h-8 flex items-center justify-center rounded-full bg-text-muted/10 text-text-muted hover:text-text-primary transition-colors"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </div>
 
           {!hasCoords && (
             <p className="text-text-muted text-sm mb-4">
@@ -229,14 +241,14 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
 
             <div>
               <label className="block text-text-muted text-xs mb-2">Type</label>
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {TYPE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => { setType(opt.value); setEmoji(''); }}
                     className={`flex flex-col items-center gap-1 py-2.5 rounded-lg border-2 transition-all cursor-pointer ${
-                      type === opt.value && type !== 'custom'
+                      type === opt.value
                         ? opt.color
                         : 'border-transparent bg-bg-dark hover:bg-bg-card/50'
                     }`}
@@ -245,27 +257,31 @@ export default function AddPinSidebar({ onAddPin, userId, open, onOpenChange, pr
                     <span className="text-[10px] text-text-muted">{opt.label}</span>
                   </button>
                 ))}
-                {/* Custom type button */}
-                <button
-                  type="button"
-                  onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                  className={`flex flex-col items-center gap-1 py-2.5 rounded-lg border-2 transition-all cursor-pointer ${
-                    type === 'custom'
-                      ? 'border-text-primary bg-text-primary/10'
-                      : 'border-transparent bg-bg-dark hover:bg-bg-card/50'
-                  }`}
-                >
-                  <span className="text-xl">{emoji || '➕'}</span>
-                  <span className="text-[10px] text-text-muted">Custom</span>
-                </button>
               </div>
+              {/* Emoji customization */}
+              <button
+                type="button"
+                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                className="mt-2 flex items-center gap-2 text-xs text-text-muted hover:text-text-primary transition-colors"
+              >
+                <span className="text-base">{emoji || TYPE_OPTIONS.find(o => o.value === type)?.emoji}</span>
+                <span>{emoji ? 'Change emoji' : 'Customize emoji'}</span>
+                {emoji && (
+                  <span
+                    onClick={(e) => { e.stopPropagation(); setEmoji(''); setShowEmojiPicker(false); }}
+                    className="ml-auto text-text-muted/50 hover:text-text-muted text-xs"
+                  >
+                    Reset
+                  </span>
+                )}
+              </button>
               {showEmojiPicker && (
                 <div className="mt-2 p-2 bg-bg-dark rounded-lg border border-text-muted/20 grid grid-cols-8 gap-1">
                   {EMOJI_OPTIONS.map((e) => (
                     <button
                       key={e}
                       type="button"
-                      onClick={() => { setEmoji(e); setType('custom'); setShowEmojiPicker(false); }}
+                      onClick={() => { setEmoji(e); setShowEmojiPicker(false); }}
                       className={`text-lg p-1 rounded hover:bg-bg-card transition-colors ${emoji === e ? 'bg-bg-card ring-1 ring-rose-glow' : ''}`}
                     >
                       {e}

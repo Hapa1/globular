@@ -24,6 +24,10 @@ create table public.locations (
   user_id uuid not null references public.users(id) on delete cascade,
   tags text[] default '{}',
   image_url text,
+  upcoming_date text,
+  visited_start text,
+  visited_end text,
+  upvotes integer default 0,
   created_at timestamptz not null default now()
 );
 

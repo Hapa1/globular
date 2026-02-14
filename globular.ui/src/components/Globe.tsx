@@ -1,9 +1,10 @@
-import { useRef, useEffect, useCallback, useState } from 'react';
+import { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 import type { MutableRefObject } from 'react';
 import GlobeGL from 'react-globe.gl';
 import * as THREE from 'three';
 import type { Pin } from '../types';
-import { createPinElement, createPlaceholderElement } from './PinMarker';
+import { createPinElement, createPlaceholderElement, createClusterElement } from './PinMarker';
+import type { PinCluster } from './PinMarker';
 
 interface GlobeClickCoords {
   lat: number;
@@ -29,6 +30,7 @@ export default function Globe({ pins, placeholderCoords, onPinClick, onGlobeClic
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pinClickedRef = useRef(false);
   const [countries, setCountries] = useState<object[]>([]);
+  const [altitude, setAltitude] = useState(2.5);
   const [dimensions, setDimensions] = useState({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -96,6 +98,20 @@ export default function Globe({ pins, placeholderCoords, onPinClick, onGlobeClic
     };
   }, [resetIdleTimer]);
 
+  // Track zoom level for clustering
+  useEffect(() => {
+    if (!globeRef.current) return;
+    const controls = globeRef.current.controls();
+    const onCameraChange = () => {
+      if (!globeRef.current) return;
+      const { altitude: alt } = globeRef.current.pointOfView();
+      const q = Math.round(alt * 4) / 4; // quantize to 0.25 steps to reduce re-renders
+      setAltitude((prev) => (prev !== q ? q : prev));
+    };
+    controls.addEventListener('change', onCameraChange);
+    return () => controls.removeEventListener('change', onCameraChange);
+  }, [countries]);
+
   // Expose navigation function via ref
   useEffect(() => {
     if (navigateToRef) {
@@ -126,6 +142,49 @@ export default function Globe({ pins, placeholderCoords, onPinClick, onGlobeClic
     }
   }, [selectedPin]);
 
+  // Cluster pins based on proximity at current zoom level
+  const clusteredData = useMemo(() => {
+    if (altitude < 0.8) return pins; // No clustering when zoomed in close
+
+    const threshold = altitude * 5; // degrees — scales with zoom
+    const used = new Set<number>();
+    const result: object[] = [];
+
+    for (let i = 0; i < pins.length; i++) {
+      if (used.has(i)) continue;
+
+      const group: Pin[] = [pins[i]];
+      used.add(i);
+
+      for (let j = i + 1; j < pins.length; j++) {
+        if (used.has(j)) continue;
+        const dLat = pins[i].lat - pins[j].lat;
+        const dLng = pins[i].lng - pins[j].lng;
+        const dist = Math.sqrt(dLat * dLat + dLng * dLng);
+        if (dist < threshold) {
+          group.push(pins[j]);
+          used.add(j);
+        }
+      }
+
+      if (group.length === 1) {
+        result.push(group[0]);
+      } else {
+        const avgLat = group.reduce((s, p) => s + p.lat, 0) / group.length;
+        const avgLng = group.reduce((s, p) => s + p.lng, 0) / group.length;
+        result.push({
+          __cluster: true,
+          lat: avgLat,
+          lng: avgLng,
+          pins: group,
+          count: group.length,
+        } as PinCluster);
+      }
+    }
+
+    return result;
+  }, [pins, altitude]);
+
   const handleElement = useCallback(
     (d: object) => createPinElement(d as Pin, (pin) => {
       pinClickedRef.current = true;
@@ -136,21 +195,41 @@ export default function Globe({ pins, placeholderCoords, onPinClick, onGlobeClic
     [onPinClick],
   );
 
-  // Build the html elements data: real pins + optional placeholder
-  const htmlData: object[] = [...pins];
+  // Build the html elements data: clustered pins + optional placeholder
+  const htmlData: object[] = [...clusteredData];
   
   if (placeholderCoords) {
     htmlData.push({ __placeholder: true, lat: placeholderCoords.lat, lng: placeholderCoords.lng });
   }
+
+  const handleClusterClick = useCallback(
+    (cluster: PinCluster) => {
+      if (globeRef.current) {
+        pinClickedRef.current = true;
+        setTimeout(() => { pinClickedRef.current = false; }, 100);
+        resetIdleTimer();
+        const currentAlt = globeRef.current.pointOfView().altitude;
+        const newAlt = Math.max(currentAlt * 0.35, 0.5);
+        globeRef.current.pointOfView(
+          { lat: cluster.lat, lng: cluster.lng, altitude: newAlt },
+          800,
+        );
+      }
+    },
+    [resetIdleTimer],
+  );
 
   const handleHtmlElement = useCallback(
     (d: object) => {
       if ('__placeholder' in d) {
         return createPlaceholderElement();
       }
+      if ('__cluster' in d) {
+        return createClusterElement(d as PinCluster, handleClusterClick);
+      }
       return handleElement(d);
     },
-    [handleElement],
+    [handleElement, handleClusterClick],
   );
 
   const handleGlobeClick = useCallback(

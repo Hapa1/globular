@@ -17,14 +17,14 @@ interface PinDetailSidebarProps {
 
 const TYPE_OPTIONS: { value: PinType; emoji: string; label: string; color: string }[] = [
   { value: 'past', emoji: '📍', label: 'Been there', color: 'border-rose-glow bg-rose-glow/10' },
-  { value: 'upcoming', emoji: '✈️', label: 'Going soon', color: 'border-gold-accent bg-gold-accent/10' },
+  { value: 'upcoming', emoji: '✈️', label: 'Upcoming', color: 'border-gold-accent bg-gold-accent/10' },
   { value: 'dream', emoji: '✨', label: 'Dream', color: 'border-dream-purple bg-dream-purple/10' },
   { value: 'idea', emoji: '💡', label: 'Idea', color: 'border-green-500 bg-green-500/10' },
 ];
 
 const TYPE_LABELS: Record<string, { label: string; emoji: string; color: string }> = {
   past: { label: 'Been there', emoji: '📍', color: 'bg-rose-glow' },
-  upcoming: { label: 'Going soon', emoji: '✈️', color: 'bg-gold-accent' },
+  upcoming: { label: 'Upcoming', emoji: '✈️', color: 'bg-gold-accent' },
   dream: { label: 'Dream', emoji: '✨', color: 'bg-dream-purple' },
   idea: { label: 'Idea', emoji: '💡', color: 'bg-green-500' },
   custom: { label: 'Custom', emoji: '⭐', color: 'bg-text-primary' },
@@ -42,6 +42,8 @@ const PRESET_TAGS = [
   '🏙️ City', '🏔️ Mountains', '🧗 Adventure', '🍜 Food', '🏛️ Culture', '🌿 Nature',
   '💑 Romantic', '👨‍👩‍👧‍👦 Family', '🎒 Solo', '📸 Photography', '🏰 History', '🎨 Art',
   '🌃 Nightlife', '🛍️ Shopping', '📍 Local', '💎 Hidden Gem', '✨ Bucket List', '🚗 Road Trip',
+  '🎵 Music', '⛷️ Ski', '🏄 Surfing', '🍷 Wine', '☕ Coffee', '🎾 Sports',
+  '🧘 Wellness', '🐾 Wildlife', '🌅 Sunset', '🎄 Holiday', '🏡 Airbnb', '🚢 Cruise',
 ];
 
 // Helper to parse date string (YYYY-MM-DD) into Date object
